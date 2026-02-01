@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Valentine?</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Arial', sans-serif;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 40px 60px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      color: #ff4d6d;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .name {
+      font-weight: bold;
+      color: #ff1e56;
+      text-shadow: 0 0 10px pink;
+      animation: glow 1.5s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px pink; }
+      to { text-shadow: 0 0 20px hotpink; }
+    }
+
+    button {
+      font-size: 1.6rem;
+      padding: 15px 45px;
+      border: none;
+      border-radius: 50px;
+      background: #ff4d6d;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .message {
+      font-size: 2rem;
+      margin-top: 20px;
+      color: #ff4d6d;
+      display: none;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .emoji {
+      position: absolute;
+      font-size: 2rem;
+      animation: dance 2s infinite ease-in-out;
+    }
+
+    @keyframes dance {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+      100% { transform: translateY(0) rotate(-10deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <!-- MUSIC -->
+  <audio id="music" src="https://cdn.pixabay.com/audio/2022/03/15/audio_9b6f5eae8c.mp3"></audio>
+
+  <!-- EMAIL FORM -->
+  <form
+    id="yesForm"
+    action="https://formspree.io/f/YOUR_FORM_ID_HERE"
+    method="POST"
+  >
+    <input type="hidden" name="message" value="Harley said YES to being your Valentine 💖">
+  </form>
+
+  <div class="card">
+    <h1>
+      <span class="name">Harley</span>,<br>
+      will you be my Valentine? 💖
+    </h1>
+
+    <button onclick="sayYes()">YES ❤️</button>
+
+    <div class="message" id="message">
+      SHE SAID YES!!! 🎉💘
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let confetti = [];
+
+    function createConfetti() {
+      for (let i = 0; i < 200; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * 5 + 2,
+          color: hsl(${Math.random() * 360}, 100%, 60%)
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.y += p.d;
+        if (p.y > canvas.height) p.y = -10;
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    function addEmojis() {
+      const emojis = ['💃','🕺','🎉','💖','😍'];
+      for (let i = 0; i < 25; i++) {
+        const e = document.createElement('span');
+        e.className = 'emoji';
+        e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        e.style.left = Math.random() * 100 + 'vw';
+        e.style.top = Math.random() * 100 + 'vh';
+        document.body.appendChild(e);
+      }
+    }
+
+    function sayYes() {
+      document.getElementById('message').style.display = 'block';
+
+      // play music
+      document.getElementById('music').play();
+
+      // send email
+      document.getElementById('yesForm').submit();
+
+      // effects
+      createConfetti();
+      animateConfetti();
+      addEmojis();
+    }
+  </script>
+
+</body>
+</html>
